@@ -137,10 +137,20 @@ Antennas drift with temperature and with whatever is around them, so the board z
 A 3.5 mm stereo jack, wired as type A:
 
 ```
-3.3 V ─── 33 Ω ── ring     (DIN pin 4)
-TRS pin ─ 10 Ω ── tip      (DIN pin 5)
-GND ───────────── sleeve   (DIN pin 2)
+3.3 V on the board ─── 33 Ω ── ring
+TRS pin (a GPIO) ───── 10 Ω ── tip
+GND ────────────────────────── sleeve
 ```
+
+The TRS pin is GPIO 17 on most boards; see [Default pins](#default-pins). It must not be a pin that a sensor uses.
+
+If you are wiring a 5-pin DIN socket instead, or making an adapter, these are the matching contacts **on the DIN connector**. They are not GPIO numbers.
+
+| Jack   | DIN connector contact |
+| ------ | --------------------- |
+| ring   | 4                     |
+| tip    | 5                     |
+| sleeve | 2                     |
 
 For type B gear, swap tip and ring. If your output stage has an inverting transistor, turn on **Invert TRS signal**.
 
