@@ -1,0 +1,755 @@
+{
+  "groups": [
+    {
+      "id": "pitch",
+      "name": "Pitch hand",
+      "description": "The sensor for your pitch hand.",
+      "params": [
+        {
+          "key": "pitch_sensor",
+          "label": "Sensor",
+          "type": "enum",
+          "default": 2,
+          "options": ["Off", "Simulator", "VL53L0X time-of-flight", "VL53L1X time-of-flight", "Antenna with oscillator", "Analog voltage", "Bare antenna on a touch pin"],
+          "apply": "restart",
+          "help": "The simulator plays by itself, so you can test MIDI before you wire anything. A bare antenna is just a rod or loop wired to a touch pin (original ESP32, ESP32-S2 and ESP32-S3 only)."
+        },
+        {
+          "key": "pitch_pin",
+          "label": "Sensor pin",
+          "type": "pin",
+          "default": {
+            "esp32": 32,
+            "esp32s3": 4,
+            "esp32s2": 4,
+            "esp32c3": 3,
+            "esp32c6": 2,
+            "rp2040": 26
+          },
+          "apply": "restart",
+          "help": "Time-of-flight: XSHUT. Antenna: the oscillator output, or the bare rod or loop. Analog: the voltage."
+        },
+        {
+          "key": "pitch_far",
+          "label": "Far reading",
+          "type": "int",
+          "default": 600,
+          "min": 0,
+          "max": 100000000,
+          "help": "Raw reading at the edge of the playing field: mm, mV, tenths of Hz for an oscillator, or plain counts for a bare antenna. The Set far button fills this in."
+        },
+        {
+          "key": "pitch_near",
+          "label": "Near reading",
+          "type": "int",
+          "default": 60,
+          "min": 0,
+          "max": 100000000,
+          "help": "Raw reading with your hand at its closest."
+        },
+        {
+          "key": "pitch_smooth",
+          "label": "Smoothing",
+          "type": "int",
+          "default": 35,
+          "min": 0,
+          "max": 100,
+          "unit": "%",
+          "help": "Steadies a still hand. Too much blurs vibrato."
+        },
+        {
+          "key": "pitch_respond",
+          "label": "Response to movement",
+          "type": "int",
+          "default": 50,
+          "min": 0,
+          "max": 100,
+          "unit": "%",
+          "help": "How quickly smoothing backs off when your hand moves."
+        },
+        {
+          "key": "pitch_lost",
+          "label": "When the hand leaves",
+          "type": "enum",
+          "default": 0,
+          "options": ["Stop the note", "Hold the last pitch"]
+        }
+      ]
+    },
+    {
+      "id": "field",
+      "name": "Pitch field",
+      "description": "How hand position becomes pitch.",
+      "params": [
+        {
+          "key": "note_low",
+          "label": "Lowest note",
+          "type": "note",
+          "default": 48,
+          "min": 0,
+          "max": 127,
+          "apply": "note"
+        },
+        {
+          "key": "note_high",
+          "label": "Highest note",
+          "type": "note",
+          "default": 84,
+          "min": 0,
+          "max": 127,
+          "apply": "note",
+          "help": "A wider range makes every millimetre count for more pitch."
+        },
+        {
+          "key": "field",
+          "label": "Spacing",
+          "type": "enum",
+          "default": 0,
+          "options": ["Even", "Heterodyne"],
+          "help": "Heterodyne follows the beat frequency of a real theremin, and suits both antenna sensors. Even gives every semitone the same width."
+        },
+        {
+          "key": "pitch_curve",
+          "label": "Curve",
+          "type": "int",
+          "default": 0,
+          "min": -100,
+          "max": 100,
+          "help": "Above zero gives the low notes more room."
+        },
+        {
+          "key": "pitch_invert",
+          "label": "Reverse direction",
+          "type": "bool",
+          "default": 0,
+          "help": "Near plays low."
+        },
+        {
+          "key": "transpose",
+          "label": "Transpose",
+          "type": "int",
+          "default": 0,
+          "min": -48,
+          "max": 48,
+          "unit": "semitones",
+          "apply": "note"
+        },
+        {
+          "key": "tune",
+          "label": "Fine tuning",
+          "type": "int",
+          "default": 0,
+          "min": -100,
+          "max": 100,
+          "unit": "cents"
+        },
+        {
+          "key": "snap",
+          "label": "Pitch correction",
+          "type": "int",
+          "default": 0,
+          "min": 0,
+          "max": 100,
+          "unit": "%",
+          "help": "Pulls toward scale notes and still glides between them. 0 is a real theremin."
+        },
+        {
+          "key": "scale",
+          "label": "Scale",
+          "type": "enum",
+          "default": 0,
+          "options": ["Chromatic", "Major", "Natural minor", "Harmonic minor", "Major pentatonic", "Minor pentatonic", "Blues", "Whole tone", "Dorian", "Mixolydian"]
+        },
+        {
+          "key": "root",
+          "label": "Root",
+          "type": "enum",
+          "default": 0,
+          "options": ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"]
+        },
+        {
+          "key": "vib_depth",
+          "label": "Automatic vibrato",
+          "type": "int",
+          "default": 0,
+          "min": 0,
+          "max": 200,
+          "unit": "cents",
+          "help": "Your hand does this better."
+        },
+        {
+          "key": "vib_rate",
+          "label": "Vibrato rate",
+          "type": "int",
+          "default": 55,
+          "min": 10,
+          "max": 120,
+          "unit": "× 0.1 Hz",
+          "help": "In tenths of Hz: 55 is 5.5 Hz."
+        }
+      ]
+    },
+    {
+      "id": "volume",
+      "name": "Volume hand",
+      "description": "The sensor for your volume hand.",
+      "params": [
+        {
+          "key": "vol_sensor",
+          "label": "Sensor",
+          "type": "enum",
+          "default": 2,
+          "options": ["Off", "Simulator", "VL53L0X time-of-flight", "VL53L1X time-of-flight", "Antenna with oscillator", "Analog voltage", "Bare antenna on a touch pin"],
+          "apply": "restart",
+          "help": "The simulator plays by itself, so you can test MIDI before you wire anything. A bare antenna is just a rod or loop wired to a touch pin (original ESP32, ESP32-S2 and ESP32-S3 only)."
+        },
+        {
+          "key": "vol_pin",
+          "label": "Sensor pin",
+          "type": "pin",
+          "default": {
+            "esp32": 33,
+            "esp32s3": 5,
+            "esp32s2": 5,
+            "esp32c3": 4,
+            "esp32c6": 3,
+            "rp2040": 27
+          },
+          "apply": "restart",
+          "help": "Time-of-flight: XSHUT. Antenna: the oscillator output, or the bare rod or loop. Analog: the voltage."
+        },
+        {
+          "key": "vol_far",
+          "label": "Far reading",
+          "type": "int",
+          "default": 400,
+          "min": 0,
+          "max": 100000000,
+          "help": "Raw reading at the edge of the playing field: mm, mV, tenths of Hz for an oscillator, or plain counts for a bare antenna. The Set far button fills this in."
+        },
+        {
+          "key": "vol_near",
+          "label": "Near reading",
+          "type": "int",
+          "default": 60,
+          "min": 0,
+          "max": 100000000,
+          "help": "Raw reading with your hand at its closest."
+        },
+        {
+          "key": "vol_smooth",
+          "label": "Smoothing",
+          "type": "int",
+          "default": 35,
+          "min": 0,
+          "max": 100,
+          "unit": "%",
+          "help": "Steadies a still hand. Too much blurs vibrato."
+        },
+        {
+          "key": "vol_respond",
+          "label": "Response to movement",
+          "type": "int",
+          "default": 50,
+          "min": 0,
+          "max": 100,
+          "unit": "%",
+          "help": "How quickly smoothing backs off when your hand moves."
+        },
+        {
+          "key": "vol_dir",
+          "label": "Direction",
+          "type": "enum",
+          "default": 0,
+          "options": ["Near is quiet", "Near is loud"],
+          "help": "A real theremin gets quiet as your hand approaches the loop."
+        },
+        {
+          "key": "vol_curve",
+          "label": "Curve",
+          "type": "int",
+          "default": 0,
+          "min": -100,
+          "max": 100,
+          "help": "Above zero gives the quiet end more room."
+        }
+      ]
+    },
+    {
+      "id": "notes",
+      "name": "Notes and pitch bend",
+      "description": "How a gliding pitch is sent as MIDI notes.",
+      "params": [
+        {
+          "key": "note_mode",
+          "label": "Pitch output",
+          "type": "enum",
+          "default": 0,
+          "options": ["Continuous", "Stepped notes", "No notes, controllers only"],
+          "apply": "note",
+          "help": "Continuous holds one note and bends it. Stepped plays separate semitones."
+        },
+        {
+          "key": "bend_range",
+          "label": "Pitch bend range",
+          "type": "int",
+          "default": 48,
+          "min": 1,
+          "max": 96,
+          "unit": "± semitones",
+          "apply": "note",
+          "help": "Must match your synth. At 48 no glide ever needs a second note."
+        },
+        {
+          "key": "bend_rpn",
+          "label": "Tell the synth the range",
+          "type": "enum",
+          "default": 2,
+          "options": ["Never", "Once at start", "Before every note"],
+          "apply": "note",
+          "help": "Sends RPN 0, which many synths obey."
+        },
+        {
+          "key": "gate_mode",
+          "label": "Note starts",
+          "type": "enum",
+          "default": 0,
+          "options": ["When volume rises", "As soon as pitch is known"],
+          "apply": "note"
+        },
+        {
+          "key": "gate_level",
+          "label": "Start threshold",
+          "type": "int",
+          "default": 3,
+          "min": 1,
+          "max": 50,
+          "unit": "%"
+        },
+        {
+          "key": "legato",
+          "label": "Changing notes",
+          "type": "enum",
+          "default": 0,
+          "options": ["Overlap (legato)", "Separate"],
+          "apply": "note",
+          "help": "Used in stepped mode, or when a glide goes past the bend range."
+        },
+        {
+          "key": "step_hyst",
+          "label": "Step hysteresis",
+          "type": "int",
+          "default": 15,
+          "min": 0,
+          "max": 49,
+          "unit": "cents",
+          "help": "Stepped mode: how far past the midpoint you go before the note changes."
+        },
+        {
+          "key": "vel_mode",
+          "label": "Velocity",
+          "type": "enum",
+          "default": 0,
+          "options": ["Fixed", "From how fast volume rises"]
+        },
+        {
+          "key": "velocity",
+          "label": "Fixed velocity",
+          "type": "int",
+          "default": 100,
+          "min": 1,
+          "max": 127
+        }
+      ]
+    },
+    {
+      "id": "control",
+      "name": "Volume and aftertouch",
+      "description": "Continuous controllers sent along with the pitch.",
+      "params": [
+        {
+          "key": "channel",
+          "label": "MIDI channel",
+          "type": "int",
+          "default": 1,
+          "min": 1,
+          "max": 16,
+          "apply": "note"
+        },
+        {
+          "key": "mpe",
+          "label": "MPE",
+          "type": "bool",
+          "default": 0,
+          "apply": "note",
+          "help": "Announces an MPE zone and plays on channel 2."
+        },
+        {
+          "key": "program",
+          "label": "Program change at start",
+          "type": "int",
+          "default": -1,
+          "min": -1,
+          "max": 127,
+          "help": "-1 sends none."
+        },
+        {
+          "key": "vol_cc",
+          "label": "Volume CC",
+          "type": "int",
+          "default": 11,
+          "min": -1,
+          "max": 119,
+          "apply": "note",
+          "help": "11 is expression, 7 is volume, 2 is breath. -1 sends none."
+        },
+        {
+          "key": "vol_hires",
+          "label": "14-bit volume",
+          "type": "bool",
+          "default": 0,
+          "help": "Also sends the fine value on CC + 32. Only for CC 0 to 31."
+        },
+        {
+          "key": "vol_min",
+          "label": "Quietest value",
+          "type": "int",
+          "default": 0,
+          "min": 0,
+          "max": 127
+        },
+        {
+          "key": "vol_max",
+          "label": "Loudest value",
+          "type": "int",
+          "default": 127,
+          "min": 0,
+          "max": 127
+        },
+        {
+          "key": "at_mode",
+          "label": "Aftertouch",
+          "type": "enum",
+          "default": 0,
+          "options": ["Off", "Channel", "Polyphonic"],
+          "apply": "note"
+        },
+        {
+          "key": "at_src",
+          "label": "Aftertouch source",
+          "type": "enum",
+          "default": 1,
+          "options": ["Off", "Volume", "Pitch position", "Pitch speed"]
+        }
+      ]
+    },
+    {
+      "id": "mod1",
+      "name": "Extra controller 1",
+      "description": "Sends one more CC from either hand.",
+      "params": [
+        {
+          "key": "m1_src",
+          "label": "Source",
+          "type": "enum",
+          "default": 0,
+          "options": ["Off", "Volume", "Pitch position", "Pitch speed"]
+        },
+        {
+          "key": "m1_cc",
+          "label": "CC number",
+          "type": "int",
+          "default": 74,
+          "min": 0,
+          "max": 119
+        },
+        {
+          "key": "m1_min",
+          "label": "Value at zero",
+          "type": "int",
+          "default": 0,
+          "min": 0,
+          "max": 127
+        },
+        {
+          "key": "m1_max",
+          "label": "Value at full",
+          "type": "int",
+          "default": 127,
+          "min": 0,
+          "max": 127,
+          "help": "Set this below the value at zero to reverse the controller."
+        },
+        {
+          "key": "m1_hires",
+          "label": "14-bit",
+          "type": "bool",
+          "default": 0,
+          "help": "Also sends the fine value on CC + 32. Only for CC 0 to 31."
+        }
+      ]
+    },
+    {
+      "id": "mod2",
+      "name": "Extra controller 2",
+      "description": "Sends one more CC from either hand.",
+      "params": [
+        {
+          "key": "m2_src",
+          "label": "Source",
+          "type": "enum",
+          "default": 0,
+          "options": ["Off", "Volume", "Pitch position", "Pitch speed"]
+        },
+        {
+          "key": "m2_cc",
+          "label": "CC number",
+          "type": "int",
+          "default": 1,
+          "min": 0,
+          "max": 119
+        },
+        {
+          "key": "m2_min",
+          "label": "Value at zero",
+          "type": "int",
+          "default": 0,
+          "min": 0,
+          "max": 127
+        },
+        {
+          "key": "m2_max",
+          "label": "Value at full",
+          "type": "int",
+          "default": 127,
+          "min": 0,
+          "max": 127,
+          "help": "Set this below the value at zero to reverse the controller."
+        },
+        {
+          "key": "m2_hires",
+          "label": "14-bit",
+          "type": "bool",
+          "default": 0,
+          "help": "Also sends the fine value on CC + 32. Only for CC 0 to 31."
+        }
+      ]
+    },
+    {
+      "id": "mod3",
+      "name": "Extra controller 3",
+      "description": "Sends one more CC from either hand.",
+      "params": [
+        {
+          "key": "m3_src",
+          "label": "Source",
+          "type": "enum",
+          "default": 0,
+          "options": ["Off", "Volume", "Pitch position", "Pitch speed"]
+        },
+        {
+          "key": "m3_cc",
+          "label": "CC number",
+          "type": "int",
+          "default": 16,
+          "min": 0,
+          "max": 119
+        },
+        {
+          "key": "m3_min",
+          "label": "Value at zero",
+          "type": "int",
+          "default": 0,
+          "min": 0,
+          "max": 127
+        },
+        {
+          "key": "m3_max",
+          "label": "Value at full",
+          "type": "int",
+          "default": 127,
+          "min": 0,
+          "max": 127,
+          "help": "Set this below the value at zero to reverse the controller."
+        },
+        {
+          "key": "m3_hires",
+          "label": "14-bit",
+          "type": "bool",
+          "default": 0,
+          "help": "Also sends the fine value on CC + 32. Only for CC 0 to 31."
+        }
+      ]
+    },
+    {
+      "id": "output",
+      "name": "Outputs",
+      "description": "Where MIDI is sent.",
+      "params": [
+        {
+          "key": "usb_on",
+          "label": "USB MIDI",
+          "type": "bool",
+          "default": 1,
+          "apply": "note",
+          "help": "On boards without native USB this is MIDI over USB serial."
+        },
+        {
+          "key": "usb_rate",
+          "label": "USB update rate",
+          "type": "int",
+          "default": 250,
+          "min": 10,
+          "max": 1000,
+          "unit": "Hz"
+        },
+        {
+          "key": "trs_on",
+          "label": "TRS MIDI out",
+          "type": "bool",
+          "default": 1,
+          "apply": "note"
+        },
+        {
+          "key": "trs_pin",
+          "label": "TRS pin",
+          "type": "pin",
+          "default": {
+            "esp32": 17,
+            "esp32s3": 17,
+            "esp32s2": 17,
+            "esp32c3": 7,
+            "esp32c6": 18,
+            "rp2040": 0
+          },
+          "apply": "restart",
+          "help": "Goes to the tip through a resistor. See the README for the circuit."
+        },
+        {
+          "key": "trs_invert",
+          "label": "Invert TRS signal",
+          "type": "bool",
+          "default": 0,
+          "apply": "restart",
+          "help": "For output circuits with an inverting transistor."
+        },
+        {
+          "key": "trs_rate",
+          "label": "TRS update rate",
+          "type": "int",
+          "default": 100,
+          "min": 10,
+          "max": 500,
+          "unit": "Hz",
+          "help": "DIN-speed MIDI carries about 1000 messages a second in all."
+        }
+      ]
+    },
+    {
+      "id": "led",
+      "name": "Status light",
+      "description": "An addressable RGB LED (WS2812). While you play, colour follows pitch and brightness follows volume. Otherwise: blue is ready, blinking amber means keep your hands away, red means a sensor did not start.",
+      "params": [
+        {
+          "key": "led_pin",
+          "label": "LED pin",
+          "type": "pin",
+          "default": -1,
+          "apply": "restart",
+          "help": "-1 is none. It is 21 on the Waveshare ESP32-S3-Zero and 16 on the RP2040-Zero."
+        },
+        {
+          "key": "led_level",
+          "label": "Brightness",
+          "type": "int",
+          "default": 30,
+          "min": 0,
+          "max": 100,
+          "unit": "%"
+        },
+        {
+          "key": "led_order",
+          "label": "Colour order",
+          "type": "enum",
+          "default": 0,
+          "options": ["GRB", "RGB"],
+          "help": "Switch this if red and green are swapped."
+        }
+      ]
+    },
+    {
+      "id": "hardware",
+      "name": "Hardware",
+      "description": "Sensor bus and timing.",
+      "params": [
+        {
+          "key": "i2c_sda",
+          "label": "I2C SDA pin",
+          "type": "pin",
+          "default": {
+            "esp32": 21,
+            "esp32s3": 8,
+            "esp32s2": 8,
+            "esp32c3": 5,
+            "esp32c6": 6,
+            "rp2040": 4
+          },
+          "apply": "restart"
+        },
+        {
+          "key": "i2c_scl",
+          "label": "I2C SCL pin",
+          "type": "pin",
+          "default": {
+            "esp32": 22,
+            "esp32s3": 9,
+            "esp32s2": 9,
+            "esp32c3": 6,
+            "esp32c6": 7,
+            "rp2040": 5
+          },
+          "apply": "restart"
+        },
+        {
+          "key": "tof_budget",
+          "label": "Time-of-flight timing",
+          "type": "int",
+          "default": 20,
+          "min": 20,
+          "max": 100,
+          "unit": "ms",
+          "apply": "restart",
+          "help": "Time for each reading. Longer is steadier but adds lag."
+        },
+        {
+          "key": "ant_window",
+          "label": "Antenna window",
+          "type": "int",
+          "default": 10,
+          "min": 2,
+          "max": 50,
+          "unit": "ms",
+          "apply": "restart",
+          "help": "Time for each frequency measurement."
+        },
+        {
+          "key": "ant_zero",
+          "label": "Re-zero antennas at start",
+          "type": "bool",
+          "default": 1,
+          "help": "Antennas drift. Keep your hands away for two seconds after power on."
+        },
+        {
+          "key": "dropout",
+          "label": "Dropout hold",
+          "type": "int",
+          "default": 80,
+          "min": 0,
+          "max": 1000,
+          "unit": "ms",
+          "help": "Ignores gaps in sensor readings up to this long."
+        }
+      ]
+    }
+  ]
+}

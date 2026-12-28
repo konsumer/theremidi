@@ -1,0 +1,6 @@
+.pio/
+node_modules/
+.DS_Store
+.vscode/
+compile_commands.json
+lib/theremin/params_gen.h

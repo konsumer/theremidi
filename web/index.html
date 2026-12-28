@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Theremidi editor</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Theremidi</h1>
+      <p id="status" role="status">Not connected</p>
+      <div class="actions">
+        <button id="connect-midi" class="primary">Connect USB MIDI</button>
+        <button id="connect-serial">Connect USB serial</button>
+        <button id="disconnect" hidden>Disconnect</button>
+      </div>
+    </header>
+    <p id="notice" role="alert" hidden></p>
+
+    <main>
+      <aside>
+        <section class="panel" aria-labelledby="play-title">
+          <div class="row">
+            <h2 id="play-title">Play</h2>
+            <output id="note">–</output>
+          </div>
+          <div id="field" aria-label="Playing field. Drag to play the browser synth.">
+            <div id="hand" hidden></div>
+            <span id="hint">Drag here to play. Right is higher, up is louder.</span>
+          </div>
+          <div id="keys" aria-hidden="true"></div>
+          <div class="row">
+            <button id="sound" aria-pressed="false">Turn sound on</button>
+            <label class="inline"
+              >Voice
+              <select id="voice">
+                <option value="valve">Valve</option>
+                <option value="solid">Solid state</option>
+                <option value="sine">Pure sine</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="cal-title">
+          <h2 id="cal-title">Sensors</h2>
+          <div class="sensor" data-axis="0">
+            <div class="row"><strong>Pitch hand</strong><span class="raw">No reading</span></div>
+            <div class="meter"><i></i></div>
+            <div class="row">
+              <button data-end="0" class="live">Set far</button>
+              <button data-end="1" class="live">Set near</button>
+            </div>
+          </div>
+          <div class="sensor" data-axis="1">
+            <div class="row"><strong>Volume</strong><span class="raw">No reading</span></div>
+            <div class="meter"><i></i></div>
+            <div class="row">
+              <button data-end="0" class="live">Set far</button>
+              <button data-end="1" class="live">Set near</button>
+            </div>
+          </div>
+          <p class="help">To calibrate, hold your hand at one end of the range, wait a second, then press the button with your other hand.</p>
+        </section>
+
+        <section class="panel" aria-labelledby="preset-title">
+          <h2 id="preset-title">Presets</h2>
+          <div class="row">
+            <select id="preset" aria-labelledby="preset-title"></select>
+            <button id="apply-preset" class="live">Apply</button>
+          </div>
+          <p class="help" id="preset-about"></p>
+        </section>
+      </aside>
+
+      <form id="settings" autocomplete="off"></form>
+    </main>
+
+    <footer>
+      <p id="dirty"></p>
+      <div class="actions">
+        <button id="panic" class="live">Stop all notes</button>
+        <button id="import" class="live">Import</button>
+        <button id="export" class="live">Export</button>
+        <button id="reset" class="live">Load defaults</button>
+        <button id="revert" class="live">Undo changes</button>
+        <button id="save" class="live primary">Save to device</button>
+      </div>
+      <input id="file" type="file" accept="application/json,.json" hidden />
+    </footer>
+  </body>
+</html>
