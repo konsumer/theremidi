@@ -1,3 +1,4 @@
+#include <ble.h>
 #include <device.h>
 #include <string.h>
 #include <unity.h>
@@ -47,8 +48,8 @@ struct FakePlatform : Platform {
 
 struct Rig {
   FakePlatform platform;
-  Log host, trs;
-  Device dev{platform, host, trs};
+  Log host, trs, ble;
+  Device dev{platform, host, trs, ble};
   uint32_t us = 1000;
   Rig() {
     dev.begin(true, true);
@@ -416,6 +417,66 @@ void test_usb_packets() {
   TEST_ASSERT_TRUE(out == want);
 }
 
+void test_ble_replies_go_where_asked() {
+  Rig r;
+  r.run(0.5f, 0.5f, 0);
+  TEST_ASSERT_EQUAL(1, r.ble.count(0x90));
+  r.host.msgs.clear();
+  r.ble.msgs.clear();
+  Bytes hello = {0xF0, 0x7D, 0x54, 0x4D, SX_HELLO, 0xF7};
+  for (uint8_t b : hello) {
+    r.dev.receiveBle(b);
+    r.dev.receive(0x01);  // the other port must not get mixed in
+  }
+  TEST_ASSERT_EQUAL(1, r.ble.msgs.size());
+  TEST_ASSERT_EQUAL(0, r.host.msgs.size());
+  r.sysex({SX_HELLO});
+  TEST_ASSERT_EQUAL(1, r.ble.msgs.size());
+  TEST_ASSERT_EQUAL(1, r.host.msgs.size());
+  // a new listener is told about the sounding note
+  r.ble.msgs.clear();
+  r.dev.bleConnected();
+  r.run(0.1f, 0.5f, 0);
+  TEST_ASSERT_EQUAL(1, r.ble.count(0x90));
+  TEST_ASSERT_EQUAL(0, r.host.count(0x90));
+}
+
+void test_ble_packets() {
+  BlePacker p;
+  uint8_t out[20];
+  uint8_t bend[] = {0xE0, 1, 2}, touch[] = {0xD0, 9};
+  TEST_ASSERT_EQUAL(0, p.pack(out, 20, 0));
+  p.push(bend, 3);
+  p.push(touch, 2);
+  size_t n = p.pack(out, 20, 0x3FFF);  // the clock is 13 bits and wraps
+  Bytes want = {0xBF, 0xFF, 0xE0, 1, 2, 0xFF, 0xD0, 9};
+  TEST_ASSERT_TRUE(Bytes(out, out + n) == want);
+  TEST_ASSERT_EQUAL(5, bleUnpack(out, n));
+
+  // every length of sysex, so that each possible split is met
+  for (int len = 0; len < 80; len++) {
+    Bytes in = {0xE0, 1, 2, 0xF0};
+    in.insert(in.end(), len, 0x55);
+    in.push_back(0xF7);
+    in.insert(in.end(), {0x90, 60, 100});
+    p.push(in.data(), 3);
+    p.push(in.data() + 3, len + 2);
+    p.push(in.data() + len + 5, 3);
+    Bytes back;
+    while ((n = p.pack(out, 20, 1234))) {
+      TEST_ASSERT_LESS_OR_EQUAL(20, n);
+      n = bleUnpack(out, n);
+      back.insert(back.end(), out, out + n);
+    }
+    TEST_ASSERT_TRUE(back == in);
+  }
+
+  // a full queue refuses whole messages
+  while (p.push(bend, 3)) {
+  }
+  TEST_ASSERT_EQUAL(255, p.size());
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_full_range_glide);
@@ -440,5 +501,7 @@ int main() {
   RUN_TEST(test_changing_channel_ends_note);
   RUN_TEST(test_light);
   RUN_TEST(test_usb_packets);
+  RUN_TEST(test_ble_replies_go_where_asked);
+  RUN_TEST(test_ble_packets);
   return UNITY_END();
 }

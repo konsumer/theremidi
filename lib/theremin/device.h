@@ -15,11 +15,13 @@ class Platform {
 
 class Device {
  public:
-  Device(Platform& platform, MidiSink& host, MidiSink& trs) : engine(params), platform(platform), host(host), hostMidi(params, host), trsMidi(params, trs) {}
+  Device(Platform& platform, MidiSink& host, MidiSink& trs, MidiSink& ble) : engine(params), platform(platform), host(host), ble(ble), hostMidi(params, host), trsMidi(params, trs), bleMidi(params, ble) {}
   void begin(bool pitchOk, bool volOk);
   void update(uint32_t us);
-  void receive(uint8_t b);  // from the host
-  void hostConnected();     // the host is new
+  void receive(uint8_t b);     // from the host
+  void receiveBle(uint8_t b);  // from Bluetooth
+  void hostConnected();        // the host is new
+  void bleConnected();
   void factoryReset();
   void light(uint32_t us, uint8_t rgb[3]) const;  // colour for the status LED
 
@@ -28,9 +30,10 @@ class Device {
 
  private:
   Platform& platform;
-  MidiSink& host;
-  MidiEncoder hostMidi, trsMidi;
-  SysexParser parser;
+  MidiSink &host, &ble;
+  MidiSink* editor = &host;  // where the last command came from, and replies go
+  MidiEncoder hostMidi, trsMidi, bleMidi;
+  SysexParser hostParser, bleParser;
   bool pitchOk = false, volOk = false;
   bool started = false, zeroing = false, monitor = false;
   uint32_t startUs = 0, monitorUs = 0;
@@ -38,8 +41,9 @@ class Device {
 
   void handle(const uint8_t* d, size_t len);
   void reply(SysexWriter& w) {
-    host.send(w.buf, w.finish());
+    editor->send(w.buf, w.finish());
   }
+  void connected(MidiSink& port, MidiEncoder& midi);
   void sendValue(int id);
   void sendStatus();
   void setParam(int id, int32_t value);

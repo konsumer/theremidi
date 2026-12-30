@@ -4,14 +4,18 @@ import { MidiStream } from './protocol.js'
 // onMessage(bytes) and onClose().
 
 const isOurs = (port) => /theremidi/i.test(port.name) && port.state === 'connected'
+const isBluetooth = (port) => /bluetooth/i.test(port.name)
 let access
 
 export async function openMidi({ onMessage, onClose }) {
   if (!navigator.requestMIDIAccess) throw new Error('This browser has no Web MIDI. Use Chrome, Edge or Firefox.')
   access ??= await navigator.requestMIDIAccess({ sysex: true })
-  const input = [...access.inputs.values()].find(isOurs)
-  const output = [...access.outputs.values()].find(isOurs)
-  if (!input || !output) throw new Error('No Theremidi found over USB MIDI. Check the cable, and that it is in the board’s native USB port.')
+  // Over both USB and Bluetooth it is there twice. Take USB, and never the
+  // input of one with the output of the other.
+  const [inputs, outputs] = [access.inputs, access.outputs].map((ports) => [...ports.values()].filter(isOurs).sort((a, b) => isBluetooth(a) - isBluetooth(b)))
+  const input = inputs[0]
+  const output = outputs.find((port) => port.name === input?.name) ?? outputs[0]
+  if (!input || !output) throw new Error('No Theremidi found. Over USB, check the cable, and that it is in the board’s native USB port. Over Bluetooth, connect it in your computer’s Bluetooth MIDI settings first.')
   await Promise.all([input.open(), output.open()])
   const stop = () => {
     input.onmidimessage = null

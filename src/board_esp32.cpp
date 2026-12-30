@@ -93,6 +93,78 @@ bool usbRead(uint8_t* packet) {
 }
 #endif
 
+#if HAS_BLE
+#include <NimBLEDevice.h>
+#include <ble.h>
+#include <freertos/stream_buffer.h>
+
+// The callbacks run in the Bluetooth task; the rest runs in the main loop.
+static NimBLECharacteristic* bleIo = nullptr;
+static StreamBufferHandle_t bleInbox = nullptr;
+static volatile uint16_t blePeer = BLE_HS_CONN_HANDLE_NONE;
+
+class BleServerEvents : public NimBLEServerCallbacks {
+  void onConnect(NimBLEServer* server, NimBLEConnInfo& info) override {
+    // ask for 11.25 to 15 ms between transfers, the fastest that Apple allows
+    server->updateConnParams(info.getConnHandle(), 9, 12, 0, 400);
+  }
+  void onDisconnect(NimBLEServer*, NimBLEConnInfo&, int) override {
+    blePeer = BLE_HS_CONN_HANDLE_NONE;
+  }
+};
+
+class BleIoEvents : public NimBLECharacteristicCallbacks {
+  void onSubscribe(NimBLECharacteristic*, NimBLEConnInfo& info, uint16_t value) override {
+    blePeer = value & 1 ? info.getConnHandle() : BLE_HS_CONN_HANDLE_NONE;
+  }
+  void onWrite(NimBLECharacteristic* io, NimBLEConnInfo&) override {
+    NimBLEAttValue value = io->getValue();
+    uint8_t packet[BLE_ATT_ATTR_MAX_LEN];
+    size_t len = value.size() < sizeof(packet) ? value.size() : sizeof(packet);
+    memcpy(packet, value.data(), len);
+    xStreamBufferSend(bleInbox, packet, bleUnpack(packet, len), 0);
+    io->setValue(nullptr, 0);  // reading it must return nothing
+  }
+};
+
+void bleBegin() {
+  static BleServerEvents serverEvents;
+  static BleIoEvents ioEvents;
+  bleInbox = xStreamBufferCreate(2048, 1);
+  if (!bleInbox || !NimBLEDevice::init("Theremidi")) {
+    return;
+  }
+  // Pairing is optional and never asks for a code. Windows wants it.
+  NimBLEDevice::setSecurityAuth(true, false, true);
+  NimBLEServer* server = NimBLEDevice::createServer();
+  server->setCallbacks(&serverEvents, false);
+  server->advertiseOnDisconnect(true);
+  // these two ids are fixed by the Bluetooth MIDI standard
+  NimBLEService* service = server->createService("03B80E5A-EDE8-4B33-A751-6CE34EC4C700");
+  bleIo = service->createCharacteristic("7772E5DB-3868-4112-A1A9-F2669D106BF3", NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::WRITE_NR | NIMBLE_PROPERTY::NOTIFY);
+  bleIo->setCallbacks(&ioEvents);
+  NimBLEAdvertising* advertising = NimBLEDevice::getAdvertising();
+  advertising->enableScanResponse(true);  // the name does not fit beside the id
+  advertising->addServiceUUID(service->getUUID());
+  advertising->setName("Theremidi");
+  advertising->start();
+}
+bool bleReady() {
+  return blePeer != BLE_HS_CONN_HANDLE_NONE;
+}
+size_t bleMax() {
+  uint16_t mtu = NimBLEDevice::getServer()->getPeerMTU(blePeer);
+  return mtu > 23 ? mtu - 3 : 20;
+}
+bool bleWrite(const uint8_t* data, size_t len) {
+  uint16_t peer = blePeer;
+  return peer != BLE_HS_CONN_HANDLE_NONE && bleIo->notify(data, len, peer);
+}
+size_t bleRead(uint8_t* data, size_t max) {
+  return bleInbox ? xStreamBufferReceive(bleInbox, data, max, 0) : 0;
+}
+#endif
+
 void boardLed(int pin, uint8_t a, uint8_t b, uint8_t c) {
   rgbLedWrite(pin, b, a, c);  // this call takes red, green, blue and sends green first
 }
