@@ -57,6 +57,8 @@ The voice in the web editor is built this way, so use it as a reference.
 
 [HARDWARE.md](HARDWARE.md) has wiring and setup for every option: bare antennas, antennas with oscillators, distance sensors, analog sensors, TRS MIDI out, and the status LED. Each hand has its own sensor setting, and you can switch at any time in the editor.
 
+There is a sturdy [3D-printable case](case/README.md) that adapts to your board and sensors.
+
 ## If you get locked out
 
 Hold BOOT (BOOTSEL on a Pico) for five seconds **while it is running** to restore the defaults.

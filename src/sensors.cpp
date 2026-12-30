@@ -229,6 +229,11 @@ void sensorsBegin(const Params& p, bool& pitchOk, bool& volOk) {
           delay(10);
         }
         sensors[i] = startTof(type[i], 0x30 + i, p[P_TOF_BUDGET]);
+        if (!sensors[i] && boardPinOk(pin[i])) {
+          // still at the shared address, where it would block the other sensor
+          pinMode(pin[i], OUTPUT);
+          digitalWrite(pin[i], LOW);
+        }
       }
     }
   }

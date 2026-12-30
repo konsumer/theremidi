@@ -1,0 +1,65 @@
+{
+  "fileFormatVersion": "1",
+  "parameterSets": {
+    "s3-zero-rod-loop": {
+      "board": "esp32-s3-zero",
+      "pitch_sensor": "rod",
+      "volume_sensor": "loop"
+    },
+    "s3-zero-telescopic": {
+      "board": "esp32-s3-zero",
+      "pitch_sensor": "telescopic",
+      "volume_sensor": "telescopic"
+    },
+    "s3-zero-distance": {
+      "board": "esp32-s3-zero",
+      "pitch_sensor": "distance",
+      "volume_sensor": "distance"
+    },
+    "s3-zero-distance-small": {
+      "board": "esp32-s3-zero",
+      "pitch_sensor": "distance",
+      "volume_sensor": "distance",
+      "module_type": "small"
+    },
+    "s3-devkit-rod-loop": {
+      "board": "esp32-s3-devkitc",
+      "pitch_sensor": "rod",
+      "volume_sensor": "loop"
+    },
+    "s3-devkit-oscillator": {
+      "board": "esp32-s3-devkitc",
+      "oscillator_boards": "true",
+      "pitch_sensor": "rod",
+      "volume_sensor": "loop"
+    },
+    "esp32-devkit-rod-loop": {
+      "board": "esp32-devkitc",
+      "pitch_sensor": "rod",
+      "volume_sensor": "loop"
+    },
+    "s2-mini-rod-loop": {
+      "board": "esp32-s2-mini",
+      "pitch_sensor": "rod",
+      "volume_sensor": "loop"
+    },
+    "pico-distance": {
+      "board": "pico",
+      "led_window": "none",
+      "pitch_sensor": "distance",
+      "volume_sensor": "distance"
+    },
+    "pico-oscillator": {
+      "board": "pico",
+      "led_window": "none",
+      "oscillator_boards": "true",
+      "pitch_sensor": "rod",
+      "volume_sensor": "loop"
+    },
+    "rod-and-distance": {
+      "board": "esp32-s3-zero",
+      "pitch_sensor": "rod",
+      "volume_sensor": "distance"
+    }
+  }
+}

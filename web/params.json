@@ -272,6 +272,14 @@
           "min": -100,
           "max": 100,
           "help": "Above zero gives the quiet end more room."
+        },
+        {
+          "key": "vol_lost",
+          "label": "When the hand leaves",
+          "type": "enum",
+          "default": 0,
+          "options": ["Same as far away", "Hold the last volume", "Go silent"],
+          "help": "To hold a volume, take your hand out sideways. Pulling it straight back passes through the far end first."
         }
       ]
     },

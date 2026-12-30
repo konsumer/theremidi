@@ -175,6 +175,31 @@ void test_volume_hand_silences() {
   TEST_ASSERT_FLOAT_WITHIN(0.01f, 1, r.dev.engine.state.volume);
 }
 
+void test_volume_hand_leaving() {
+  for (int dir = 0; dir < 2; dir++) {
+    Rig hold;
+    hold.dev.params.set(P_VOL_DIR, dir);
+    hold.dev.params.set(P_VOL_LOST, 1);
+    hold.run(0.5f, 0.5f, 0.4f);
+    float before = hold.dev.engine.state.volume;
+    hold.run(1, 0.5f, -1);
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, dir ? 0.4f : 0.6f, before);
+    TEST_ASSERT_FLOAT_WITHIN(0.01f, before, hold.dev.engine.state.volume);
+    TEST_ASSERT_EQUAL(0, hold.host.count(0x80));
+
+    // the volume hand starts and stops notes while the pitch hand stays
+    Rig silent;
+    silent.dev.params.set(P_VOL_DIR, dir);
+    silent.dev.params.set(P_VOL_LOST, 2);
+    silent.run(0.5f, 0.5f, -1);
+    TEST_ASSERT_EQUAL(0, silent.host.count(0x90));
+    silent.run(0.5f, 0.5f, 0.4f);
+    TEST_ASSERT_EQUAL(1, silent.host.count(0x90));
+    silent.run(0.5f, 0.5f, -1);
+    TEST_ASSERT_EQUAL(1, silent.host.count(0x80));
+  }
+}
+
 void test_pitch_hand_leaving() {
   Rig r;
   r.run(0.5f, 0.5f, 0);
@@ -398,6 +423,7 @@ int main() {
   RUN_TEST(test_tiny_bend_range_restarts_notes);
   RUN_TEST(test_vibrato_survives_smoothing);
   RUN_TEST(test_volume_hand_silences);
+  RUN_TEST(test_volume_hand_leaving);
   RUN_TEST(test_pitch_hand_leaving);
   RUN_TEST(test_stepped_notes);
   RUN_TEST(test_controllers);

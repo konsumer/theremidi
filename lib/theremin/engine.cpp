@@ -91,8 +91,12 @@ const PlayState& Engine::update(uint32_t us) {
 
   float v = 1;
   if (hasVolume) {
-    float x = vol.present ? vol.x : 0;
+    // vol.x stays where the hand was last seen
+    float x = vol.present || p[P_VOL_LOST] == 1 ? vol.x : 0;
     v = curve(p[P_VOL_DIR] ? x : 1 - x, p[P_VOL_CURVE]);
+    if (!vol.present && p[P_VOL_LOST] == 2) {
+      v = 0;
+    }
   }
   float before = state.volume;
   state.volume += started ? lowpassAlpha(20, dt) * (v - state.volume) : v - state.volume;
