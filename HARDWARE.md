@@ -154,6 +154,10 @@ If you are wiring a 5-pin DIN socket instead, or making an adapter, these are th
 
 For type B gear, swap tip and ring. If your output stage has an inverting transistor, turn on **Invert TRS signal**.
 
+## Case
+
+[case/](case/README.md) has a 3D-printable case for these boards, with mounts for rods, loops, telescopic antennas, distance sensors and the MIDI jack.
+
 ## Status LED
 
 One WS2812 (NeoPixel) LED. Many small boards have one built in: set **LED pin** to 21 on the Waveshare ESP32-S3-Zero, or 16 on the RP2040-Zero. If red and green are swapped, change **Colour order**. The plain green LED on a Pico is not this kind.
