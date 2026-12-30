@@ -1,6 +1,8 @@
 #include "device.h"
 
 static const uint32_t ZERO_US = 2000000;
+// Bluetooth sends about 70 to 90 times a second, whatever we give it
+static const int BLE_RATE = 100;
 
 static bool drifts(int sensor) {
   return sensor == SENSOR_ANTENNA || sensor == SENSOR_TOUCH;
@@ -46,8 +48,9 @@ void Device::update(uint32_t us) {
   if (params[P_TRS_ON]) {
     trsMidi.tick(s, us, params[P_TRS_RATE]);
   }
+  bleMidi.tick(s, us, BLE_RATE);  // does nothing until something connects
   // a few at a time, so a dump does not hold up the music
-  for (int i = 0; i < 4 && dumpNext >= 0 && host.ready(); i++) {
+  for (int i = 0; i < 4 && dumpNext >= 0 && editor->ready(); i++) {
     if (dumpNext < P_COUNT) {
       sendValue(dumpNext++);
     } else {
@@ -56,7 +59,7 @@ void Device::update(uint32_t us) {
       dumpNext = -1;
     }
   }
-  if (monitor && us - monitorUs > 40000 && host.ready()) {
+  if (monitor && us - monitorUs > 40000 && editor->ready()) {
     monitorUs = us;
     sendStatus();
   }
@@ -84,6 +87,7 @@ void Device::sendStatus() {
 void Device::silence() {
   hostMidi.silence();
   trsMidi.silence();
+  bleMidi.silence();
 }
 
 void Device::setParam(int id, int32_t value) {
@@ -125,10 +129,20 @@ void Device::light(uint32_t us, uint8_t rgb[3]) const {
   }
 }
 
+void Device::connected(MidiSink& port, MidiEncoder& midi) {
+  midi.forget();
+  if (editor == &port) {
+    monitor = false;
+    dumpNext = -1;
+  }
+}
+
 void Device::hostConnected() {
-  hostMidi.forget();
-  monitor = false;
-  dumpNext = -1;
+  connected(host, hostMidi);
+}
+
+void Device::bleConnected() {
+  connected(ble, bleMidi);
 }
 
 void Device::factoryReset() {
@@ -137,8 +151,16 @@ void Device::factoryReset() {
 }
 
 void Device::receive(uint8_t b) {
-  if (parser.feed(b)) {
-    handle(parser.data, parser.len);
+  if (hostParser.feed(b)) {
+    editor = &host;
+    handle(hostParser.data, hostParser.len);
+  }
+}
+
+void Device::receiveBle(uint8_t b) {
+  if (bleParser.feed(b)) {
+    editor = &ble;
+    handle(bleParser.data, bleParser.len);
   }
 }
 
@@ -203,6 +225,7 @@ void Device::handle(const uint8_t* d, size_t len) {
     case SX_PANIC:
       hostMidi.panic();
       trsMidi.panic();
+      bleMidi.panic();
       break;
     case SX_RESTART:
       silence();

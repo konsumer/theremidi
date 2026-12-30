@@ -172,5 +172,6 @@ One WS2812 (NeoPixel) LED. Many small boards have one built in: set **LED pin** 
 ## Trouble
 
 - **Mac does not see the board:** macOS may be waiting for you to allow the accessory. Look for the prompt, or unplug and plug in again.
+- **Theremidi is not in the Bluetooth list:** see [Bluetooth](README.md#bluetooth). It is hidden while something else is connected to it.
 - **Upload cannot find the board:** hold BOOT (BOOTSEL on a Pico) while plugging in, then upload.
 - **Settings went wrong:** hold BOOT or BOOTSEL for five seconds while it is running to restore the defaults.

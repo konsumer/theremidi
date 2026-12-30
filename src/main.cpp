@@ -1,3 +1,5 @@
+#include <ble.h>
+
 #include "board.h"
 #include "sensors.h"
 
@@ -84,6 +86,43 @@ class TrsPort : public MidiSink {
   }
 };
 
+// Never connected on boards without Bluetooth.
+class BlePort : public MidiSink {
+ public:
+  bool active = false, connected = false;
+  bool ready() override {
+    return connected && packer.size() < 100;  // more would be lag
+  }
+  void send(const uint8_t* data, size_t len) override {
+    if (connected) {
+      packer.push(data, len);
+    }
+  }
+  void clear() {
+    packer.clear();
+    len = 0;
+  }
+#if HAS_BLE
+  void drain() {
+    while (connected) {
+      if (!len) {
+        size_t max = bleMax();
+        len = packer.pack(packet, max < sizeof(packet) ? max : sizeof(packet), millis());
+      }
+      if (!len || !bleWrite(packet, len)) {
+        return;  // a packet that did not go out is tried again next time
+      }
+      len = 0;
+    }
+  }
+#endif
+
+ private:
+  BlePacker packer;
+  uint8_t packet[128];
+  size_t len = 0;
+};
+
 class Board : public Platform {
  public:
   const char* name() override {
@@ -101,9 +140,13 @@ class Board : public Platform {
   }
   void restart() override {
     host.drain();
+#if HAS_BLE
+    ble.drain();
+#endif
     boardRestart();
   }
   HostPort host;
+  BlePort ble;
 
  private:
   uint8_t blob[Params::BLOB_SIZE + 256];  // room for keys of other versions
@@ -111,7 +154,7 @@ class Board : public Platform {
 
 static Board board;
 static TrsPort trs;
-static Device device(board, board.host, trs);
+static Device device(board, board.host, trs, board.ble);
 
 static void hostBegin() {
 #if HOST_IS_USB_MIDI
@@ -147,6 +190,28 @@ static void hostPoll() {
   }
 #endif
   board.host.drain();
+}
+
+static void blePoll() {
+#if HAS_BLE
+  BlePort& ble = board.ble;
+  if (!ble.active) {
+    return;
+  }
+  bool now = bleReady();
+  if (now != ble.connected) {
+    ble.connected = now;
+    ble.clear();
+    device.bleConnected();
+  }
+  uint8_t in[64];
+  while (size_t n = bleRead(in, sizeof(in))) {
+    for (size_t i = 0; i < n; i++) {
+      device.receiveBle(in[i]);
+    }
+  }
+  ble.drain();
+#endif
 }
 
 // Holding BOOT for five seconds restores the defaults, in case bad settings
@@ -202,6 +267,12 @@ void setup() {
   if (boardPinOk(p[P_LED_PIN])) {
     ledPin = p[P_LED_PIN];
   }
+#if HAS_BLE
+  if (p[P_BLE_ON]) {
+    bleBegin();
+    board.ble.active = true;
+  }
+#endif
   bool pitchOk = false, volOk = false;
   sensorsBegin(p, pitchOk, volOk);
   device.begin(pitchOk, volOk);
@@ -211,6 +282,7 @@ void loop() {
   sensorsPoll(device.engine);
   device.update(micros());
   hostPoll();
+  blePoll();
   buttonPoll();
   ledPoll();
   delay(1);

@@ -612,6 +612,14 @@
           "unit": "Hz"
         },
         {
+          "key": "ble_on",
+          "label": "Bluetooth MIDI",
+          "type": "bool",
+          "default": 1,
+          "apply": "restart",
+          "help": "Shows up as Theremidi in your device's Bluetooth MIDI list. ESP32, ESP32-S3, ESP32-C3 and ESP32-C6 only."
+        },
+        {
           "key": "trs_on",
           "label": "TRS MIDI out",
           "type": "bool",

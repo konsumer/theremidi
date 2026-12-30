@@ -16,6 +16,13 @@
 #endif
 #endif
 
+// needs the radio and NimBLE-Arduino, see platformio.ini
+#if defined(ARDUINO_ARCH_ESP32) && SOC_BLE_SUPPORTED
+#define HAS_BLE 1
+#else
+#define HAS_BLE 0
+#endif
+
 const char* boardName();
 bool boardPinOk(int pin);
 bool boardAnalogOk(int pin);
@@ -30,6 +37,14 @@ void usbBegin();
 bool usbReady();
 bool usbWrite(uint8_t* packet);  // false when full
 bool usbRead(uint8_t* packet);
+#endif
+
+#if HAS_BLE
+void bleBegin();
+bool bleReady();                                 // something is connected and listening
+size_t bleMax();                                 // longest packet it takes
+bool bleWrite(const uint8_t* data, size_t len);  // false when busy
+size_t bleRead(uint8_t* data, size_t max);       // MIDI bytes, already unpacked
 #endif
 
 // Capacitance of whatever is wired to the pin, 0 if this pin cannot tell.
