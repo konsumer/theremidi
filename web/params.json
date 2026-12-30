@@ -617,7 +617,7 @@
           "type": "bool",
           "default": 1,
           "apply": "restart",
-          "help": "Shows up as Theremidi in your device's Bluetooth MIDI list. ESP32, ESP32-S3, ESP32-C3 and ESP32-C6 only."
+          "help": "Shows up as Theremidi in your device's Bluetooth MIDI list. ESP32, ESP32-S3, ESP32-C3, ESP32-C6, Pico W and Pico 2 W only."
         },
         {
           "key": "trs_on",

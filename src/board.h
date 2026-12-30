@@ -16,8 +16,8 @@
 #endif
 #endif
 
-// needs the radio and NimBLE-Arduino, see platformio.ini
-#if defined(ARDUINO_ARCH_ESP32) && SOC_BLE_SUPPORTED
+// ESP32 uses NimBLE-Arduino, Pico W uses BTstack; see platformio.ini
+#if (defined(ARDUINO_ARCH_ESP32) && SOC_BLE_SUPPORTED) || (defined(ARDUINO_ARCH_RP2040) && CYW43_ENABLE_BLUETOOTH)
 #define HAS_BLE 1
 #else
 #define HAS_BLE 0

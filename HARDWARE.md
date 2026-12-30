@@ -16,14 +16,14 @@ Each hand has its own sensor, chosen in the web editor. You can mix them, for ex
 
 All of these can be changed in the editor. Numbers are GPIO numbers.
 
-|               | ESP32-S3, ESP32-S2 | ESP32 (original) | ESP32-C3 | ESP32-C6 | Pico, Pico 2 |
-| ------------- | ------------------ | ---------------- | -------- | -------- | ------------ |
-| Pitch sensor  | 4                  | 32               | 3        | 2        | 26           |
-| Volume sensor | 5                  | 33               | 4        | 3        | 27           |
-| I2C SDA       | 8                  | 21               | 5        | 6        | 4            |
-| I2C SCL       | 9                  | 22               | 6        | 7        | 5            |
-| TRS MIDI out  | 17                 | 17               | 7        | 18       | 0            |
-| Status LED    | none               | none             | none     | none     | none         |
+|               | ESP32-S3, ESP32-S2 | ESP32 (original) | ESP32-C3 | ESP32-C6 | Pico, Pico 2 (and W) |
+| ------------- | ------------------ | ---------------- | -------- | -------- | -------------------- |
+| Pitch sensor  | 4                  | 32               | 3        | 2        | 26                   |
+| Volume sensor | 5                  | 33               | 4        | 3        | 27                   |
+| I2C SDA       | 8                  | 21               | 5        | 6        | 4                    |
+| I2C SCL       | 9                  | 22               | 6        | 7        | 5                    |
+| TRS MIDI out  | 17                 | 17               | 7        | 18       | 0                    |
+| Status LED    | none               | none             | none     | none     | none                 |
 
 **Waveshare ESP32-S3-Zero:** go by the labels printed on the board. Some GPIOs, including 14 to 16, are only solder pads on the back. If 17 is awkward to reach, set **TRS pin** to one on the edge, such as 7. Set **LED pin** to 21.
 
@@ -173,5 +173,6 @@ One WS2812 (NeoPixel) LED. Many small boards have one built in: set **LED pin** 
 
 - **Mac does not see the board:** macOS may be waiting for you to allow the accessory. Look for the prompt, or unplug and plug in again.
 - **Theremidi is not in the Bluetooth list:** see [Bluetooth](README.md#bluetooth). It is hidden while something else is connected to it.
+- **A pin will not change on a Pico W or Pico 2 W:** GPIO 23, 24, 25 and 29 are wired to the radio, so the board refuses them.
 - **Upload cannot find the board:** hold BOOT (BOOTSEL on a Pico) while plugging in, then upload.
 - **Settings went wrong:** hold BOOT or BOOTSEL for five seconds while it is running to restore the defaults.

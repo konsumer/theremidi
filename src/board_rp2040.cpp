@@ -17,11 +17,16 @@ const char* boardName() {
 }
 
 bool boardPinOk(int pin) {
+#if PICO_CYW43_SUPPORTED
+  if ((pin >= 23 && pin <= 25) || pin == 29) {
+    return false;  // wired to the radio
+  }
+#endif
   return pin >= 0 && pin < __GPIOCNT;
 }
 
 bool boardAnalogOk(int pin) {
-  return pin >= A0 && pin <= A3;
+  return pin >= A0 && pin <= A3 && boardPinOk(pin);
 }
 
 static const size_t EEPROM_SIZE = 4096;

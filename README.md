@@ -7,7 +7,9 @@ A theremin that speaks MIDI. It runs on ESP32 and RP2040 boards, sends USB MIDI,
 | ESP32-S3                     | `esp32s3`                       | USB MIDI             | yes            | yes / yes                  |
 | ESP32-S2                     | `esp32s2`                       | USB MIDI             | no             | no / yes                   |
 | Raspberry Pi Pico (RP2040)   | `pico`                          | USB MIDI             | no             | yes / no                   |
+| Raspberry Pi Pico W          | `picow`                         | USB MIDI             | yes            | yes / no                   |
 | Raspberry Pi Pico 2 (RP2350) | `pico2`                         | USB MIDI             | no             | yes / no                   |
+| Raspberry Pi Pico 2 W        | `pico2w`                        | USB MIDI             | yes            | yes / no                   |
 | ESP32 (original)             | `esp32`                         | USB serial           | yes            | yes / yes                  |
 | ESP32-C6                     | `esp32c6`                       | USB serial           | yes            | yes / no                   |
 | ESP32-C3                     | `esp32c3`, `esp32c3-native-usb` | USB serial           | yes            | no / no                    |
@@ -30,7 +32,7 @@ Nothing wired yet? Connect in the editor, set both sensors to **Simulator**, the
 
 ## Bluetooth
 
-On an ESP32, ESP32-S3, ESP32-C3 or ESP32-C6, Bluetooth MIDI is already on. Power the board from anything, such as a USB battery, and connect to **Theremidi**. There is no code to enter.
+On an ESP32, ESP32-S3, ESP32-C3, ESP32-C6, Pico W or Pico 2 W, Bluetooth MIDI is already on. Power the board from anything, such as a USB battery, and connect to **Theremidi**. There is no code to enter.
 
 - **iPhone, iPad:** connect inside your music app, not in the Settings app. In GarageBand it is under Settings > Advanced > Bluetooth MIDI Devices.
 - **Mac:** open Audio MIDI Setup, choose Window > Show MIDI Studio, click the Bluetooth button, then **Connect**.
@@ -40,6 +42,8 @@ On an ESP32, ESP32-S3, ESP32-C3 or ESP32-C6, Bluetooth MIDI is already on. Power
 Good to know:
 
 - It talks to one device at a time. If it is missing from the list, disconnect it from the last one you used.
+- If you paired it and it stops connecting after a firmware update, remove Theremidi from that device's Bluetooth list and pair again.
+- On a Pico W or Pico 2 W, use the `picow` or `pico2w` firmware. The plain `pico` and `pico2` ones run there too, but without Bluetooth.
 - With USB and Bluetooth both connected to one computer, pick only one of them in your DAW, or every note plays twice.
 - Once a Mac is connected, **Connect MIDI** in the editor works over Bluetooth too.
 - Bluetooth adds a little delay. For the tightest feel, use USB or TRS.
