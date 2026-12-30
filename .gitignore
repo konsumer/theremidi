@@ -5,3 +5,4 @@ node_modules/
 compile_commands.json
 lib/theremin/params_gen.h
 case/stl/
+web/firmware/

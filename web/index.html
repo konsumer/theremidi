@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Theremidi editor</title>
+    <title>Theremidi</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="style.css" />
     <script type="module" src="app.js"></script>
@@ -11,8 +11,13 @@
   <body>
     <header>
       <h1>Theremidi</h1>
-      <p id="status" role="status">Not connected</p>
-      <div class="actions">
+      <nav aria-label="Pages">
+        <a href="#play">Play and settings</a>
+        <a href="#install">Install firmware</a>
+        <a href="#case">3D-printed case</a>
+      </nav>
+      <p id="status" role="status" data-view="play">Not connected</p>
+      <div class="actions" data-view="play">
         <button id="connect-midi" class="primary">Connect MIDI</button>
         <button id="connect-serial">Connect USB serial</button>
         <button id="disconnect" hidden>Disconnect</button>
@@ -20,7 +25,7 @@
     </header>
     <p id="notice" role="alert" hidden></p>
 
-    <main>
+    <main class="play" data-view="play">
       <aside>
         <section class="panel" aria-labelledby="play-title">
           <div class="row">
@@ -79,7 +84,84 @@
       <form id="settings" autocomplete="off"></form>
     </main>
 
-    <footer>
+    <main class="install" data-view="install" hidden>
+      <section class="panel">
+        <h2>Install or update the firmware</h2>
+        <p>Plug the board into this computer with a USB data cable, then find it. Your saved settings are kept.</p>
+        <div class="row">
+          <button id="install-find" class="primary">Find my board</button>
+          <label class="inline"
+            >Board
+            <select id="install-board"></select>
+          </label>
+        </div>
+        <p class="help">Any ESP32 board can be recognised. A Pico only if it already runs Theremidi: otherwise choose it from the list. The W models have a metal box on them, with the Wi-Fi radio inside.</p>
+        <p id="install-status" role="status"></p>
+        <progress id="install-progress" max="1" value="0" hidden aria-label="Progress"></progress>
+        <div id="install-esp">
+          <button id="install-go" class="primary">Install</button>
+        </div>
+        <div id="install-pico" hidden>
+          <ol>
+            <li id="pico-hold">Unplug the board. Hold its BOOTSEL button while you plug it in again. A drive called <strong class="drive"></strong> appears.</li>
+            <li><a id="pico-download" class="button primary" href="#install">Download the firmware</a></li>
+            <li id="pico-auto" hidden>The board restarts, and a drive called <strong class="drive"></strong> appears. If it does not, unplug the board and hold its BOOTSEL button while you plug it in again.</li>
+            <li>Copy the downloaded file onto that drive. The board restarts by itself, running Theremidi.</li>
+          </ol>
+        </div>
+        <details>
+          <summary>If the board is not found</summary>
+          <ul>
+            <li>Try another cable. Many only carry power.</li>
+            <li>Hold the board’s BOOT button, tap RESET, let go of BOOT, then find it again.</li>
+            <li>If the board has two USB sockets, try the other one. For playing, an ESP32-S3 or S2 needs the one marked USB, not UART.</li>
+            <li>Close other programs that use the board, such as Arduino.</li>
+          </ul>
+        </details>
+        <details>
+          <summary>Details</summary>
+          <pre id="install-log"></pre>
+        </details>
+      </section>
+    </main>
+
+    <main class="case" data-view="case" hidden>
+      <form id="case-form" autocomplete="off">
+        <fieldset>
+          <legend>Start from</legend>
+          <div class="param">
+            <select id="case-preset" aria-label="Start from">
+              <option value="">My own options</option>
+            </select>
+          </div>
+        </fieldset>
+      </form>
+      <aside>
+        <section class="panel" aria-label="Preview and files">
+          <div id="case-views" class="views" role="radiogroup" aria-label="Show">
+            <label><input type="radio" name="case-view" value="assembly" checked />Assembled</label>
+            <label><input type="radio" name="case-view" value="body" />Body</label>
+            <label><input type="radio" name="case-view" value="lid" />Lid</label>
+            <label><input type="radio" name="case-view" value="clamps" />Clamps</label>
+            <label><input type="radio" name="case-view" value="test" />Test piece</label>
+          </div>
+          <canvas id="case-canvas" tabindex="0" role="img" aria-label="3D preview. Drag or use the arrow keys to turn it, scroll or use plus and minus to zoom."></canvas>
+          <p id="case-status" role="status"></p>
+          <div id="case-downloads" class="actions">
+            <button data-part="test">Test piece STL</button>
+            <button data-part="body" class="primary">Body STL</button>
+            <button data-part="lid" class="primary">Lid STL</button>
+            <button data-part="clamps" class="primary">Clamps STL</button>
+          </div>
+          <p class="help">Print the test piece first, to check that your board and its plug fit. This design has not been fully printed yet. <a href="https://github.com/konsumer/theremidi/blob/main/case/README.md#printing">How to print and assemble it</a></p>
+          <h2>What you need</h2>
+          <ul id="case-screws"></ul>
+          <p class="help">Made in your browser by <a href="https://openscad.org">OpenSCAD</a>.</p>
+        </section>
+      </aside>
+    </main>
+
+    <footer data-view="play">
       <p id="dirty"></p>
       <div class="actions">
         <button id="panic" class="live">Stop all notes</button>

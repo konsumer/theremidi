@@ -199,7 +199,7 @@ const replies = {
     clearInterval(helloTimer)
     if (m.version !== VERSION || m.count !== params.length || m.hash !== schemaHash(params)) {
       disconnect()
-      notice('This editor and the firmware are different versions. Build and upload the firmware from the same copy of the project.')
+      notice('The firmware on this board does not match this editor. Update it under Install firmware. Your settings are kept.')
       return
     }
     $('status').textContent = 'Connected, reading settings…'
@@ -283,12 +283,14 @@ function drop() {
   settled()
 }
 
-function disconnect() {
+async function disconnect() {
+  const old = link
+  clearTimeout(retryTimer)
   if (ready) link.send(sysex(CMD.monitor, 0))
-  link?.close()
   reopen = null
   drop()
   $('status').textContent = 'Not connected'
+  await old?.close()
 }
 
 $('connect-midi').onclick = () => {
@@ -453,6 +455,29 @@ $('file').onchange = async () => {
 }
 $('settings').onsubmit = (e) => e.preventDefault()
 
+// ---- pages. The other two are only loaded when they are opened.
+
+const pages = {
+  install: async () => (await import('./install.js')).start({ release: disconnect }),
+  case: async () => (await import('./case.js')).start()
+}
+
+async function openPage() {
+  const name = ['install', 'case'].find((n) => location.hash === `#${n}`) ?? 'play'
+  document.querySelectorAll('[data-view]').forEach((el) => (el.hidden = el.dataset.view !== name))
+  document.querySelectorAll('nav a').forEach((a) => (a.hash === `#${name}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')))
+  notice()
+  const load = pages[name]
+  delete pages[name]
+  try {
+    await load?.()
+  } catch (e) {
+    notice(`This page could not be loaded: ${e.message}`)
+  }
+}
+
 buildForm()
 drawKeys()
 refresh()
+addEventListener('hashchange', openPage)
+openPage()
