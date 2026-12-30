@@ -1,40 +1,93 @@
-# Publishes the web editor to https://konsumer.js.org/theremidi
+# Builds the firmware for every board and publishes it, with the web page that
+# installs it, to https://konsumer.js.org/theremidi
 name: pages
 
 on:
   push:
     branches: [main]
-    paths:
+    paths: &paths
       - 'web/**'
-      - 'test/web/**'
-      - 'scripts/gen_params.py'
+      - 'src/**'
+      - 'lib/**'
+      - 'case/**'
+      - 'test/**'
+      - 'scripts/**'
+      - 'platformio.ini'
+      - 'package.json'
       - '.github/workflows/pages.yml'
+  pull_request:
+    paths: *paths
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  deploy:
+  firmware:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+    strategy:
+      matrix:
+        include:
+          - name: xtensa
+            envs: esp32 esp32s2 esp32s3
+          - name: riscv
+            envs: esp32c3 esp32c3-native-usb esp32c6
+          - name: pico
+            envs: pico picow pico2 pico2w
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: platformio-${{ matrix.name }}-${{ hashFiles('platformio.ini') }}
+      - run: pip install platformio==6.2.0
+      - run: python3 scripts/web_firmware.py ${{ matrix.envs }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware-${{ matrix.name }}
+          path: web/firmware
+          if-no-files-found: error
+
+  site:
+    needs: firmware
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 24
       - run: node --test 'test/web/*.test.js'
-      - uses: actions/configure-pages@v6
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: firmware-*
+          path: web/firmware
+          merge-multiple: true
+      - name: Check that no board is missing
+        run: |
+          test "$(ls web/firmware/*/manifest.json | wc -l)" -eq "$(grep -c "env: '" web/boards.js)"
+      # web/case is a link to case, which this follows
       - uses: actions/upload-pages-artifact@v5
         with:
           path: web
+
+  deploy:
+    needs: site
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v6
       - id: deploy
         uses: actions/deploy-pages@v5

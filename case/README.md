@@ -15,14 +15,16 @@ The default is 210 × 110 × 50 mm, so check that it fits your printer. The smal
 
 ## Make the files
 
-With [OpenSCAD](https://openscad.org) 2025 or newer, either open `theremidi.scad` and pick options in the Customizer (**Window → Customizer**), or use a preset:
+The easiest way is the **3D-printed case** page at https://konsumer.js.org/theremidi/#case. Choose your options, look at the result, and download the STL files.
+
+Or, with [OpenSCAD](https://openscad.org) 2025 or newer, either open `theremidi.scad` and pick options in the Customizer (**Window → Customizer**), or use a preset:
 
 ```sh
 npm run case                        # list the presets
 npm run case -- s3-zero-rod-loop    # files go in case/stl/s3-zero-rod-loop
 ```
 
-Both also print the screws you need. In the Customizer, set **part** to `body`, `lid`, then `clamps`, and export each one.
+All of them also list the screws you need. In the Customizer, set **part** to `body`, `lid`, then `clamps`, and export each one.
 
 ## Options
 

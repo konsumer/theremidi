@@ -18,11 +18,17 @@ The last three have no USB hardware that can be a MIDI device. They send the sam
 
 ## Quick start
 
+Open **https://konsumer.js.org/theremidi** in Chrome or Edge on a computer. It has three pages:
+
+- **Install firmware** finds out which board you have and installs the right version. It keeps your saved settings. ESP32 boards are recognised by themselves. A Pico is only recognised if it already runs Theremidi: otherwise choose it from the list, and copy the downloaded file onto it.
+- **Play and settings** is the editor.
+- **3D-printed case** makes a [case](case/README.md) for your board and sensors, and gives you the STL files.
+
+If you would rather build it yourself:
+
 ```sh
 pio run -e pico -t upload     # or esp32s3, esp32, ...
 ```
-
-Then open the editor at **https://konsumer.js.org/theremidi** in Chrome or Edge. To run your own copy, use `npm start` and open http://localhost:8080.
 
 The first time, macOS may ask whether to allow the accessory.
 
@@ -108,4 +114,7 @@ Settings take effect at once but are lost at power off unless saved. Pins, senso
 
 - `web/params.json` defines every setting. The firmware header is generated from it on each build, and the editor builds its form from it.
 - `lib/theremin` is the instrument itself, with no hardware code. `src` is the hardware: one `board_*.cpp` per chip family.
+- `npm start` serves your own copy of the page at http://localhost:8080. To install firmware from it, run `npm run firmware` first, which builds every board, or `npm run firmware -- pico esp32s3` for just some.
+- The page at konsumer.js.org is built from `main`, with its firmware, so the two always match.
+- The Case page reads its options from the Customizer comments in `case/theremidi.scad`.
 - `npm test` runs the editor and firmware tests on your computer. `npm run fmt` formats everything.
