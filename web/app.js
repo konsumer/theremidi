@@ -455,15 +455,14 @@ $('file').onchange = async () => {
 }
 $('settings').onsubmit = (e) => e.preventDefault()
 
-// ---- pages. The other two are only loaded when they are opened.
+// ---- pages. The install page is only loaded when it is opened.
 
 const pages = {
-  install: async () => (await import('./install.js')).start({ release: disconnect }),
-  case: async () => (await import('./case.js')).start()
+  install: async () => (await import('./install.js')).start({ release: disconnect })
 }
 
 async function openPage() {
-  const name = ['install', 'case'].find((n) => location.hash === `#${n}`) ?? 'play'
+  const name = location.hash === '#install' ? 'install' : 'play'
   document.querySelectorAll('[data-view]').forEach((el) => (el.hidden = el.dataset.view !== name))
   document.querySelectorAll('nav a').forEach((a) => (a.hash === `#${name}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')))
   notice()
