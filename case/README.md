@@ -1,5 +1,70 @@
 # Case
 
+## Small case, on a perfboard
+
+An ESP32-S3-Zero, two distance sensors and a MIDI jack, all soldered to one 3 × 7 cm perfboard. No connectors, and nothing to line up by hand. The case is 85 × 37 × 22 mm.
+
+![Small case, opened](perfboard.png)
+
+> This is made for one particular set of parts, and has not been printed yet. Measure yours against the list below, and change the sizes at the top of `perfboard.scad` where they differ.
+
+You need:
+
+- a 3 × 7 cm perfboard with 24 × 10 holes, and 2 mm corner holes 66 × 26 mm apart
+- an ESP32-S3-Zero, and two VL53L0X or VL53L1X modules of the kind with a screw ear at each end (24.8 × 10.2 mm)
+- 4 countersunk M3x12 screws, which cut their own thread
+- for TRS MIDI: a 3.5 mm stereo jack for circuit boards, about 12 mm wide, 14 mm deep and 8 mm high, and a 10 Ω and a 33 Ω resistor. Without it, set `midi_jack` to `false`
+
+### Solder it
+
+Seen from above, with the USB port at the back. Columns count from the left, rows from the back.
+
+| Part                | Its pins go in                 | Which way round                                                                       |
+| ------------------- | ------------------------------ | ------------------------------------------------------------------------------------- |
+| ESP32-S3-Zero       | columns 10 and 16, rows 1 to 9 | USB at the back, over row 1                                                           |
+| Volume sensor, left | column 1, rows 3 to 8          | facing up, with the module reaching out over the **end** of the board, not the middle |
+| Pitch sensor, right | column 24, rows 3 to 8         | the same, over the other end                                                          |
+
+- The headers' plastic spacers sit flat on the perfboard, with the sensor chips facing up.
+- Pins and solder under the board must stay under 5 mm long. Keep them, and wires, out of the 2 mm along the long edges.
+- The two sensors are turned opposite ways, so their pins run in opposite orders. Go by the labels on each module.
+
+Join these with short wires under the board. They are the default pins:
+
+| ESP32-S3-Zero | Volume sensor | Pitch sensor |
+| ------------- | ------------- | ------------ |
+| 3V3           | VIN           | VIN          |
+| GND           | GND           | GND          |
+| 8             | SDA           | SDA          |
+| 9             | SCL           | SCL          |
+| 4             |               | XSHUT        |
+| 5             | XSHUT         |              |
+
+For the MIDI jack, 33 Ω goes from 3V3 to ring, 10 Ω from pin 7 to tip, and GND to sleeve ([more](../HARDWARE.md#trs-midi-out)). In the editor, set **TRS pin** to 7: the usual one, 17, is hard to reach on this board.
+
+- The jack goes between columns 5 and 6, with its body reaching 1.4 mm past the back edge of the board. Its round nose goes through the wall and ends about flush with the outside.
+- Solder it last. Put the board and the jack in the printed base, push the jack against the wall with its nose in the slot, and mark where its pins go.
+- Its pins may not match the holes. Bend them, or widen a hole with a 1.5 mm drill. Cut off the small plastic pegs under it, so that it sits flat.
+- Many of these jacks have extra switch pins. To find tip, ring and sleeve, push in a plug and check with a multimeter.
+
+Test it before closing the case, and peel the film off the sensors.
+
+### Print it
+
+```sh
+npm run case -- perfboard    # files go in case/stl/perfboard
+```
+
+Or open `perfboard.scad` in [OpenSCAD](https://openscad.org) and export `base` and `lid`. No supports. If the board is tight, raise `fit`. If its corner holes differ, change `corner_holes` and `corner_hole_d`. If the jack's nose does, change `jack_nose` and `jack_nose_z`. If your header spacers are not 2.5 mm tall, change `header`.
+
+### Keep your hands apart
+
+The sensors are 7 cm apart and both point straight up. Each sees a cone that gets wider with height, so above about 25 cm one can see the other hand. Press **Set far** with your hand no higher than that, and keep each hand over its own sensor or further out.
+
+BOOT is under the lid.
+
+## Large case
+
 A thick-walled case in OpenSCAD that adapts to your board and sensors.
 
 ![Case with a rod and a loop](case.png)
@@ -11,22 +76,20 @@ A thick-walled case in OpenSCAD that adapts to your board and sensors.
 
 The default is 210 × 110 × 50 mm, so check that it fits your printer. The smallest is 170 × 90 mm, but more distance between the antennas works better.
 
-> The design has been checked on the computer: every board and sensor option makes printable parts that do not collide. It has not been printed yet, so print the [test piece](#print-a-test-first) first.
+> A test print of this one did not fit well. In particular, there is not enough room for Dupont connectors plugged onto header pins. Print the [test piece](#print-a-test-first) and expect to adjust it.
 
-## Make the files
+### Make the files
 
-The easiest way is the **3D-printed case** page at https://konsumer.js.org/theremidi/#case. Choose your options, look at the result, and download the STL files.
-
-Or, with [OpenSCAD](https://openscad.org) 2025 or newer, either open `theremidi.scad` and pick options in the Customizer (**Window → Customizer**), or use a preset:
+With [OpenSCAD](https://openscad.org) 2025 or newer, either open `theremidi.scad` and pick options in the Customizer (**Window → Customizer**), or use a preset:
 
 ```sh
 npm run case                        # list the presets
 npm run case -- s3-zero-rod-loop    # files go in case/stl/s3-zero-rod-loop
 ```
 
-All of them also list the screws you need. In the Customizer, set **part** to `body`, `lid`, then `clamps`, and export each one.
+Both also list the screws you need. In the Customizer, set **part** to `body`, `lid`, then `clamps`, and export each one.
 
-## Options
+### Options
 
 | Option                          | Choices                                                                                                                                                                                            |
 | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -44,18 +107,18 @@ All of them also list the screws you need. In the Customizer, set **part** to `b
 
 Clone boards vary. Measure yours, and use `custom` if it differs from the original. Sizes come from the makers' drawings, except the SuperMini, the generic, `small` and Adafruit distance modules, and how far the S2 Mini's port sticks out.
 
-## Print a test first
+### Print a test first
 
 `test` is a small piece with just the board's holder, the USB opening and the clamp, plus one sensor holder if you use distance sensors. Check that everything fits and the plug goes all the way in before you print the body.
 
-## Printing
+### Printing
 
 - Print the parts as they come: body floor-down, lid outside-down, clamps flat. No supports.
 - PETG or ASA is tougher than PLA, which can crack when hit.
 - Use 5 walls, 5 top and bottom layers, and 30–40% infill.
 - **Do not use carbon-fibre or metal-filled plastic with antennas.** It can conduct, and spoils the sensing.
 
-## Assembly
+### Assembly
 
 1. Melt the inserts into the body, and into the lid if you use distance sensors.
 2. Slide an M3 nut into each slot in the antenna blocks.

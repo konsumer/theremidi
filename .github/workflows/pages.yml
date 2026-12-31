@@ -9,7 +9,6 @@ on:
       - 'web/**'
       - 'src/**'
       - 'lib/**'
-      - 'case/**'
       - 'test/**'
       - 'scripts/**'
       - 'platformio.ini'
@@ -72,7 +71,6 @@ jobs:
       - name: Check that no board is missing
         run: |
           test "$(ls web/firmware/*/manifest.json | wc -l)" -eq "$(grep -c "env: '" web/boards.js)"
-      # web/case is a link to case, which this follows
       - uses: actions/upload-pages-artifact@v5
         with:
           path: web

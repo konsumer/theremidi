@@ -156,7 +156,7 @@ For type B gear, swap tip and ring. If your output stage has an inverting transi
 
 ## Case
 
-[case/](case/README.md) has a 3D-printable case for these boards, with mounts for rods, loops, telescopic antennas, distance sensors and the MIDI jack.
+[case/](case/README.md) has a small 3D-printable case for an ESP32-S3-Zero, two distance sensors and a MIDI jack on a perfboard, and an older, larger one for other boards and antennas. Both suit particular parts, so expect to adjust them to yours.
 
 ## Status LED
 

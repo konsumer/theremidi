@@ -18,11 +18,10 @@ The last three have no USB hardware that can be a MIDI device. They send the sam
 
 ## Quick start
 
-Open **https://konsumer.js.org/theremidi** in Chrome or Edge on a computer. It has three pages:
+Open **https://konsumer.js.org/theremidi** in Chrome or Edge on a computer. It has two pages:
 
 - **Install firmware** finds out which board you have and installs the right version. It keeps your saved settings. ESP32 boards are recognised by themselves. A Pico is only recognised if it already runs Theremidi: otherwise choose it from the list, and copy the downloaded file onto it.
 - **Play and settings** is the editor.
-- **3D-printed case** makes a [case](case/README.md) for your board and sensors, and gives you the STL files.
 
 If you would rather build it yourself:
 
@@ -84,7 +83,7 @@ The voice in the web editor is built this way, so use it as a reference.
 
 [HARDWARE.md](HARDWARE.md) has wiring and setup for every option: bare antennas, antennas with oscillators, distance sensors, analog sensors, TRS MIDI out, and the status LED. Each hand has its own sensor setting, and you can switch at any time in the editor.
 
-There is a sturdy [3D-printable case](case/README.md) that adapts to your board and sensors.
+[case/](case/README.md) has 3D-printable cases to start from. They suit particular parts, so expect to adjust them to yours.
 
 ## If you get locked out
 
@@ -116,5 +115,4 @@ Settings take effect at once but are lost at power off unless saved. Pins, senso
 - `lib/theremin` is the instrument itself, with no hardware code. `src` is the hardware: one `board_*.cpp` per chip family.
 - `npm start` serves your own copy of the page at http://localhost:8080. To install firmware from it, run `npm run firmware` first, which builds every board, or `npm run firmware -- pico esp32s3` for just some.
 - The page at konsumer.js.org is built from `main`, with its firmware, so the two always match.
-- The Case page reads its options from the Customizer comments in `case/theremidi.scad`.
 - `npm test` runs the editor and firmware tests on your computer. `npm run fmt` formats everything.

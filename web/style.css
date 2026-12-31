@@ -158,11 +158,7 @@ main.play {
 main.install {
   max-width: 720px;
 }
-main.case {
-  grid-template-columns: 360px minmax(0, 1fr);
-}
 aside,
-#case-form,
 #settings {
   display: grid;
   gap: 16px;
@@ -381,8 +377,7 @@ progress {
   width: 100%;
   accent-color: var(--copper);
 }
-#install-status:empty,
-#case-status:empty {
+#install-status:empty {
   display: none;
 }
 #install-log {
@@ -390,36 +385,6 @@ progress {
   overflow: auto;
   font-size: 0.8rem;
   white-space: pre-wrap;
-}
-#case-canvas {
-  width: 100%;
-  height: min(56vh, 520px);
-  border-radius: 6px;
-  background: var(--bg);
-  touch-action: none;
-  cursor: grab;
-}
-#case-form .grid {
-  grid-template-columns: minmax(0, 1fr);
-  clear: both;
-  padding-top: 12px;
-}
-#case-form fieldset > .param {
-  clear: both;
-  padding-top: 12px;
-}
-.views {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-}
-.views label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-input[type='radio'] {
-  accent-color: var(--copper);
 }
 
 @media (min-width: 861px) and (min-height: 900px) {
@@ -430,13 +395,9 @@ input[type='radio'] {
 }
 @media (max-width: 860px) {
   main,
-  main.play,
-  main.case {
+  main.play {
     grid-template-columns: minmax(0, 1fr);
     padding: 12px;
-  }
-  main.case aside {
-    order: -1;
   }
   header,
   footer {
